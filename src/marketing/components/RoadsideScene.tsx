@@ -83,7 +83,32 @@ function Person({
   )
 }
 
-export default function RoadsideScene() {
+function Workshop() {
+  // Mechanic's workshop, far to the left of the car in world coordinates (only in the mechanic version).
+  return (
+    <g transform="translate(-790,372)" aria-hidden>
+      <rect x="0" y="-178" width="330" height="178" rx="6" fill="#e2e8f0" />
+      <rect x="-10" y="-196" width="350" height="26" rx="6" fill="#086C40" />
+      <text x="165" y="-177" textAnchor="middle" fill="#fff" fontSize="15" fontWeight="800" fontFamily="Plus Jakarta Sans, system-ui, sans-serif">
+        EMEKA AUTO WORKS
+      </text>
+      <rect x="40" y="-150" width="190" height="150" rx="4" fill="#475569" />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <rect key={i} x="40" y={-146 + i * 16} width="190" height="3" fill="#64748b" />
+      ))}
+      <rect x="252" y="-130" width="56" height="44" rx="4" fill={GLASS} />
+      <g transform="translate(276,0)">
+        <circle cy="-14" r="14" fill="#1f2937" />
+        <circle cy="-36" r="14" fill="#111827" />
+        <circle cy="-14" r="6" fill="#475569" />
+        <circle cy="-36" r="6" fill="#334155" />
+      </g>
+    </g>
+  )
+}
+
+export default function RoadsideScene({ variant = 'driver' }: { variant?: 'driver' | 'mechanic' }) {
+  const mechanic = variant === 'mechanic'
   return (
     <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax slice" className="block h-full w-full" role="img" aria-label="A car broken down at the roadside is fixed by a mechanic who arrives in a Denicksen Auto van">
       <defs>
@@ -101,6 +126,15 @@ export default function RoadsideScene() {
       <rect width="1200" height="480" fill="url(#rs-sky)" />
       <circle cx="1010" cy="96" r="46" fill="#fae6d6" />
       <circle cx="1010" cy="96" r="30" fill="#f5ccad" />
+      <g data-far>
+      {mechanic && (
+        <g fill="#d3ede2" aria-hidden>
+          <rect x="-330" y="228" width="60" height="144" rx="4" />
+          <rect x="-250" y="196" width="46" height="176" rx="4" />
+          <rect x="-190" y="252" width="80" height="120" rx="4" />
+          <rect x="-90" y="214" width="52" height="158" rx="4" />
+        </g>
+      )}
       <g fill="#d3ede2" aria-hidden>
         <rect x="70" y="230" width="60" height="142" rx="4" />
         <rect x="140" y="190" width="44" height="182" rx="4" />
@@ -116,14 +150,24 @@ export default function RoadsideScene() {
         <rect x="760" y="262" width="70" height="110" rx="4" />
         <rect x="1096" y="240" width="48" height="132" rx="4" />
       </g>
-      <Palm x={470} s={0.9} />
-      <Palm x={880} />
-      <Palm x={1150} s={0.8} />
+      </g>
+      <g data-world>
+        {mechanic && (
+          <>
+            <Palm x={-420} s={0.85} />
+            <Palm x={-140} />
+            <Workshop />
+          </>
+        )}
+        <Palm x={470} s={0.9} />
+        <Palm x={880} />
+        <Palm x={1150} s={0.8} />
+      </g>
       <rect y="360" width="1200" height="14" fill="#a7dcc5" />
       <rect y="372" width="1200" height="108" fill="url(#rs-road)" />
-      <g fill="#f8fafc" opacity="0.8" aria-hidden>
-        {Array.from({ length: 13 }).map((_, i) => (
-          <rect key={i} x={i * 100 + 10} y="446" width="56" height="6" rx="3" />
+      <g data-world fill="#f8fafc" opacity="0.8" aria-hidden>
+        {Array.from({ length: mechanic ? 21 : 13 }).map((_, i) => (
+          <rect key={i} x={i * 100 + 10 - (mechanic ? 800 : 0)} y="446" width="56" height="6" rx="3" />
         ))}
       </g>
 
@@ -151,6 +195,7 @@ export default function RoadsideScene() {
       </g>
 
       {/* Car */}
+      <g data-world>
       <g transform="translate(430,410)">
         <g data-car>
           <ellipse cx="155" cy="2" rx="150" ry="7" fill="#000" opacity="0.18" />
@@ -192,9 +237,19 @@ export default function RoadsideScene() {
         </g>
       </g>
 
+      </g>
+
       {/* Mechanic: walks from the van to the front of the car, facing left */}
       <g transform="translate(790,412)">
         <g data-mech>
+          {mechanic && (
+            <g data-alert transform="translate(6,-160)" opacity="0">
+              <circle r="22" fill="#E68324" />
+              <circle r="22" fill="#E68324" className="mk-ping" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+              <rect x="-7" y="-12" width="14" height="24" rx="3" fill="#fff" />
+              <rect x="-4.5" y="-8.5" width="9" height="14" rx="1" fill="#E68324" />
+            </g>
+          )}
           <g transform="scale(-1,1)">
             <g data-mech-body>
               <Person shirt="#E68324" trousers="#1e3a5f" skin="#7a4a2a" cap="#086C40" wrench armName="mech" />
@@ -204,11 +259,28 @@ export default function RoadsideScene() {
       </g>
 
       {/* Driver */}
-      <g transform="translate(900,412)">
-        <g data-driver>
-          <Person shirt="#64748b" trousers="#1f2937" skin="#8d5524" phone armName="driver" />
+      <g data-world>
+        <g transform="translate(900,412)">
+          <g data-driver>
+            <Person shirt="#64748b" trousers="#1f2937" skin="#8d5524" phone armName="driver" />
+          </g>
         </g>
       </g>
+
+      {/* Payment coins rising from the job to the wallet (mechanic version) */}
+      {mechanic && (
+        <g transform="translate(720,300)" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <g key={i} data-coin opacity="0" transform={`translate(${i * 26 - 26},0)`}>
+              <circle r="15" fill="#f59e0b" />
+              <circle r="11" fill="#fbbf24" />
+              <text y="5" textAnchor="middle" fontSize="14" fontWeight="800" fill="#92400e" fontFamily="Plus Jakarta Sans, system-ui, sans-serif">
+                ₦
+              </text>
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   )
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Banknote, ClipboardList, MapPin, MessageCircle, Star } from 'lucide-react'
 import AppStory from '../../marketing/components/AppStory'
+import RoadsideStory from '../../marketing/components/RoadsideStory'
 import { DownloadBand, FeatureCard, PageHero, SectionHead } from '../../marketing/components/Sections'
 import { StoreBadges } from '../../marketing/components/StoreBadges'
 import { mechanicStory } from '../../marketing/content/stories'
@@ -43,7 +44,9 @@ export default function ForMechanics() {
         </div>
       </PageHero>
 
-      <section className="mk-section !pt-4 bg-white">
+      <RoadsideStory variant="mechanic" />
+
+      <section className="mk-section bg-[#f7faf8]">
         <div className="mk-wrap">
           <SectionHead eyebrow="What you get" title="Tools for running repair jobs properly" />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
