@@ -1,190 +1,259 @@
-import { useState } from 'react'
-import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Mail, Phone, MapPin } from 'lucide-react'
 import ChatSupport from '../components/ChatSupport'
+import { StoreBadges } from '../marketing/components/StoreBadges'
+import { site } from '../marketing/content/site'
+import { pages } from '../marketing/content/pages'
+
+const MARKETING_PATHS = new Set(Object.values(pages).map((p) => p.path))
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+import { useRevealOnScroll } from '../marketing/lib/motion'
+
+const NAV = [
+  { to: '/for-users', label: 'For drivers' },
+  { to: '/for-mechanics', label: 'For mechanics' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/faq', label: 'FAQ' },
+]
+
+function dashboardPath(role?: string) {
+  if (role === 'ADMIN') return '/admin'
+  if (role === 'MECHANIC') return '/mechanic'
+  return '/user'
+}
+
+export function BrandMark({ light = false }: { light?: boolean }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white ring-1 ring-slate-200/80 shadow-sm overflow-hidden">
+        <img src="/brand/mark.png" alt="" className="h-8 w-8 object-contain" width={32} height={32} />
+      </span>
+      <span className={`text-[1.05rem] font-extrabold tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>
+        Denicksen <span className="text-primary-600">Auto</span>
+      </span>
+    </span>
+  )
+}
 
 export default function PublicLayout() {
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
-  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/')
+  useRevealOnScroll()
+
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    if (!location.hash) window.scrollTo(0, 0)
+  }, [location.pathname, location.hash])
+
+  // Give sign-in and other pages a neutral title. A layout effect runs before the pages' own effects,
+  // so usePageMeta and the 404 page still set theirs.
+  useIsoLayoutEffect(() => {
+    if (!MARKETING_PATHS.has(location.pathname)) document.title = site.name
+  }, [location.pathname])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const handleLogout = () => {
     logout()
     navigate('/')
-    setMobileMenuOpen(false)
   }
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#f2f7f4]">
-      <nav className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20">
-            <div className="flex items-center">
-              <Link
-                to="/"
-                className="flex items-center gap-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <img src="/logo.png" alt="Denicksen Auto" className="h-20 w-20 rounded-xl object-cover" />
-                <span className="text-lg font-semibold text-slate-800">Denicksen Auto</span>
-              </Link>
-            </div>
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors ${
+      isActive ? 'text-primary-700 bg-primary-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+    }`
 
-            {/* Desktop */}
-            <div className="hidden md:flex items-center gap-2">
-              <Link
-                to="/for-users"
-                className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors ${
-                  isActive('/for-users') ? 'bg-primary-100 text-primary-700 ring-2 ring-primary-200' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                For Users
-              </Link>
-              <Link
-                to="/for-mechanics"
-                className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors ${
-                  isActive('/for-mechanics') ? 'bg-primary-100 text-primary-700 ring-2 ring-primary-200' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                For Mechanics
-              </Link>
+  return (
+    <div className="min-h-screen flex flex-col bg-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+      >
+        Skip to content
+      </a>
+      <header
+        className={`sticky top-0 z-40 transition-all duration-300 ${
+          scrolled || mobileMenuOpen
+            ? 'bg-white/90 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_-6px_rgba(0,0,0,0.12)]'
+            : 'bg-white/0 border-b border-transparent'
+        }`}
+      >
+        <div className="mk-wrap">
+          <div className="flex h-[4.5rem] items-center justify-between gap-4">
+            <Link to="/" aria-label="Denicksen Auto home">
+              <BrandMark />
+            </Link>
+
+            <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} className={linkClass}>
+                  {n.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="hidden lg:flex items-center gap-2">
               {isAuthenticated ? (
                 <>
-                  <Link
-                    to={user?.role === 'USER' ? '/user' : '/mechanic'}
-                    className="px-4 py-2 text-sm font-medium text-primary-600 bg-primary-50 rounded-xl hover:bg-primary-100"
-                  >
-                    Dashboard
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
+                  <button onClick={handleLogout} className="px-3.5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-lg">
                     Log out
                   </button>
+                  <Link to={dashboardPath(user?.role)} className="btn-gradient px-5 py-2.5 text-sm">
+                    Dashboard
+                  </Link>
                 </>
               ) : (
                 <>
-                  <Link
-                    to="/login"
-                    className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
+                  <Link to="/login" className="px-3.5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-lg">
                     Log in
                   </Link>
-                  <Link to="/register" className="btn-gradient px-4 py-2.5 text-sm">
-                    Sign up
+                  <Link to="/app" className="btn-gradient px-5 py-2.5 text-sm">
+                    Get the app
                   </Link>
                 </>
               )}
             </div>
 
-            {/* Mobile hamburger */}
-            <div className="md:hidden flex items-center">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2.5 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
+            <button
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="lg:hidden p-2.5 -mr-2 text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
-
-          {/* Mobile menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden border-t border-slate-100 bg-white py-3">
-              <div className="px-2 space-y-0.5">
-                <Link
-                  to="/for-users"
-                  className={`block px-4 py-3 rounded-xl font-medium ${
-                    isActive('/for-users') ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
-                  }`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  For Users
-                </Link>
-                <Link
-                  to="/for-mechanics"
-                  className={`block px-4 py-3 rounded-xl font-medium ${
-                    isActive('/for-mechanics') ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
-                  }`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  For Mechanics
-                </Link>
-                {isAuthenticated ? (
-                  <>
-                    <Link
-                      to={user?.role === 'USER' ? '/user' : '/mechanic'}
-                      className="block px-4 py-3 text-primary-600 bg-primary-50 rounded-xl font-medium"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Dashboard
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full text-left px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                    >
-                      Log out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      className="block px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Log in
-                    </Link>
-                    <div className="px-2 pt-2">
-                      <Link
-                        to="/register"
-                        className="btn-gradient w-full justify-center"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        Sign up
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
         </div>
-      </nav>
-      <main className="flex-grow">
-        <Outlet />
-      </main>
-      <footer className="mt-auto border-t border-slate-200/80 bg-gradient-to-b from-slate-100 to-slate-200/90 text-slate-800 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-            <div className="flex items-center gap-2">
-              <Link to="/" className="flex items-center gap-2">
-                <img src="/logo.png" alt="Denicksen Auto" className="h-12 w-12 rounded-xl object-cover ring-2 ring-white/80 shadow-sm" />
-                <span className="font-bold text-slate-900">Denicksen Auto</span>
-              </Link>
-            </div>
-            <nav className="flex flex-wrap gap-6 text-sm font-medium" aria-label="Footer">
-              <Link to="/for-users" className="text-slate-700 hover:text-slate-900 transition-colors">For Users</Link>
-              <Link to="/for-mechanics" className="text-slate-700 hover:text-slate-900 transition-colors">For Mechanics</Link>
-              <Link to="/about" className="text-slate-700 hover:text-slate-900 transition-colors">About</Link>
-              <Link to="/faq" className="text-slate-700 hover:text-slate-900 transition-colors">FAQ</Link>
-              <Link to="/privacy" className="text-slate-700 hover:text-slate-900 transition-colors">Privacy</Link>
+
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-slate-100 bg-white pb-6">
+            <nav className="mk-wrap pt-3 flex flex-col gap-1" aria-label="Main">
+              {NAV.map((n) => (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  className={({ isActive }) =>
+                    `px-4 py-3 rounded-xl text-base font-semibold ${isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'}`
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              ))}
+              <div className="my-2 border-t border-slate-100" />
+              {isAuthenticated ? (
+                <>
+                  <Link to={dashboardPath(user?.role)} className="px-4 py-3 rounded-xl font-semibold text-primary-700 bg-primary-50">
+                    Dashboard
+                  </Link>
+                  <button onClick={handleLogout} className="text-left px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-slate-50">
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <Link to="/login" className="px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-slate-50">
+                  Log in
+                </Link>
+              )}
+              <StoreBadges size="sm" className="px-4 pt-3" />
             </nav>
           </div>
-          <div className="mt-8 pt-8 border-t border-slate-300/80">
-            <p className="text-sm text-slate-600">
-              &copy; {new Date().getFullYear()} Mechanic Platform. All rights reserved.
+        )}
+      </header>
+
+      <main id="main" className="flex-grow">
+        <Outlet />
+      </main>
+
+      <footer className="bg-slate-950 text-slate-300">
+        <div className="mk-wrap py-16 md:py-20">
+          <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div>
+              <Link to="/" aria-label="Denicksen Auto home">
+                <BrandMark light />
+              </Link>
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">
+                Find verified mechanics near you, compare itemised quotes in naira, and pay securely, all in one app.
+              </p>
+              <StoreBadges size="sm" tone="light" className="mt-6" />
+            </div>
+            <FooterCol
+              title="Product"
+              links={[
+                ['/for-users', 'For drivers'],
+                ['/for-mechanics', 'For mechanics'],
+                ['/pricing', 'How pricing works'],
+                ['/app', 'Get the app'],
+              ]}
+            />
+            <FooterCol
+              title="Company"
+              links={[
+                ['/about', 'About us'],
+                ['/faq', 'FAQ'],
+                ['/contact', 'Contact'],
+                ['/privacy', 'Privacy policy'],
+                ['/terms', 'Terms of use'],
+              ]}
+            />
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Talk to us</h2>
+              <ul className="mt-5 space-y-3.5 text-sm">
+                <li>
+                  <a href={site.phoneHref} className="inline-flex items-center gap-2.5 hover:text-white">
+                    <Phone className="h-4 w-4 text-primary-400" aria-hidden />
+                    {site.phone}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2.5 hover:text-white">
+                    <Mail className="h-4 w-4 text-primary-400" aria-hidden />
+                    {site.email}
+                  </a>
+                </li>
+                <li className="inline-flex items-center gap-2.5">
+                  <MapPin className="h-4 w-4 text-primary-400" aria-hidden />
+                  {site.city}
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-slate-500 sm:flex-row sm:justify-between">
+            <p>
+              &copy; {new Date().getFullYear()} {site.company}. All rights reserved.
             </p>
+            <p>Payments are processed securely by Paystack.</p>
           </div>
         </div>
       </footer>
       <ChatSupport />
+    </div>
+  )
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">{title}</h2>
+      <ul className="mt-5 space-y-3 text-sm">
+        {links.map(([to, label]) => (
+          <li key={to}>
+            <Link to={to} className="hover:text-white transition-colors">
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

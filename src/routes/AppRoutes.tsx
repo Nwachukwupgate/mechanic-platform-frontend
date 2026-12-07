@@ -8,6 +8,10 @@ import ForMechanics from '../pages/public/ForMechanics'
 import About from '../pages/public/About'
 import FAQ from '../pages/public/FAQ'
 import PrivacyPolicy from '../pages/public/PrivacyPolicy'
+import Pricing from '../pages/public/Pricing'
+import Contact from '../pages/public/Contact'
+import Terms from '../pages/public/Terms'
+import GetApp from '../pages/public/GetApp'
 import NotFound from '../pages/public/NotFound'
 
 // Auth pages
@@ -101,6 +105,10 @@ export function AppRoutes() {
         <Route path="about" element={<About />} />
         <Route path="faq" element={<FAQ />} />
         <Route path="privacy" element={<PrivacyPolicy />} />
+        <Route path="pricing" element={<Pricing />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="app" element={<GetApp />} />
         <Route
           path="login"
           element={

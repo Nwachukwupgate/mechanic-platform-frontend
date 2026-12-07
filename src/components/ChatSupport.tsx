@@ -5,19 +5,19 @@ import { MessageCircle, X, ChevronDown, ChevronUp } from 'lucide-react'
 const SUPPORT_ITEMS = [
   {
     q: 'How do I find and book a mechanic?',
-    a: 'Sign up or log in, add your vehicle, then search for mechanics on the map or list. Send a request, compare quotes in naira, and book when you are ready. You can chat with the mechanic in the app.',
+    a: 'Download the app or sign up here, add your vehicle and describe the fault with a few photos. Verified mechanics nearby send quotes in naira, and you accept the one you want. Chat opens once you accept.',
   },
   {
     q: 'How do I pay?',
-    a: 'Payment is in naira when the job is done. You pay through the platform so both you and the mechanic are protected. You can see the quote before you book.',
+    a: 'You see the full quote before you accept. Pay in the app through Paystack when the job is done, or mark it as paid if you agreed to pay the mechanic directly. Some faults start with a small inspection fee.',
   },
   {
     q: "I'm a mechanic. How do I join?",
-    a: 'Go to For Mechanics and sign up. Once registered, you can receive requests, send quotes, and manage your bookings and wallet from your dashboard.',
+    a: 'Sign up as a mechanic, complete your workshop profile and upload your certificate. Once verified, you can quote on jobs near you and withdraw your earnings to your bank.',
   },
   {
     q: 'Is my data safe?',
-    a: 'Yes. We verify mechanics and keep your booking and payment details secure. You can read reviews from other customers before you choose a mechanic.',
+    a: 'Yes. Payments are processed by Paystack, and phone numbers are only shared while a job is active. See our privacy policy for details.',
   },
 ]
 
@@ -31,8 +31,8 @@ export default function ChatSupport() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-        aria-label="Open chat support"
+        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+        aria-label="Open help"
       >
         <MessageCircle className="h-7 w-7" />
       </button>
@@ -43,7 +43,7 @@ export default function ChatSupport() {
           className="fixed inset-0 z-50 flex justify-end bg-black/20"
           aria-modal="true"
           role="dialog"
-          aria-label="Chat support"
+          aria-label="Help"
           onClick={() => setOpen(false)}
         >
           <div
@@ -52,7 +52,7 @@ export default function ChatSupport() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 bg-primary-600 text-white">
-              <h3 className="font-semibold">Chat support</h3>
+              <h3 className="font-semibold">Help</h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
