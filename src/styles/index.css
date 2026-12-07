@@ -151,3 +151,26 @@
 @media (prefers-reduced-motion: reduce) {
   .mk-ping, .mk-drift { animation: none; }
 }
+
+/* Roadside scene: hazard lights and engine smoke */
+@keyframes mk-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+.mk-blink {
+  animation: mk-blink 0.9s linear infinite;
+}
+@keyframes mk-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate(-18px, -70px) scale(1.6); opacity: 0; }
+}
+.mk-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mk-smoke 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-blink, .mk-smoke { animation: none; }
+  .mk-smoke { opacity: 0.7; }
+}

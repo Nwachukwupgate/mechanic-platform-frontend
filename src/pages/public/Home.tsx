@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowRight, BadgeCheck, Car, Lock, MessageCircle, Receipt, Wrench } from 'lucide-react'
 import AppStory from '../../marketing/components/AppStory'
+import RoadsideStory from '../../marketing/components/RoadsideStory'
 import { DownloadBand, HeroVisual, SectionHead, StatsRow, Testimonials } from '../../marketing/components/Sections'
 import { AppQr, StoreBadges } from '../../marketing/components/StoreBadges'
 import { driverStory } from '../../marketing/content/stories'
@@ -68,6 +69,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <RoadsideStory />
 
       <AppStory
         id="how-it-works"
