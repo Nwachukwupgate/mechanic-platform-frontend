@@ -1,5 +1,6 @@
 import { BadgeCheck, Camera, FileText, History, MapPin, ShieldAlert } from 'lucide-react'
 import AppStory from '../../marketing/components/AppStory'
+import RoadsideStory from '../../marketing/components/RoadsideStory'
 import { DownloadBand, FeatureCard, PageHero, SectionHead } from '../../marketing/components/Sections'
 import { StoreBadges } from '../../marketing/components/StoreBadges'
 import { driverStory } from '../../marketing/content/stories'
@@ -30,7 +31,9 @@ export default function ForUsers() {
         <StoreBadges className="mt-9" />
       </PageHero>
 
-      <section className="mk-section !pt-4 bg-white">
+      <RoadsideStory />
+
+      <section className="mk-section bg-[#f7faf8]">
         <div className="mk-wrap">
           <SectionHead eyebrow="Why drivers use it" title="Made for how car repairs really go" />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
