@@ -1,27 +1,21 @@
 import { Link } from 'react-router-dom'
-import { Shield, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { PageHero } from '../../marketing/components/Sections'
+import { site } from '../../marketing/content/site'
+import { usePageMeta } from '../../marketing/lib/usePageMeta'
 
 export default function PrivacyPolicy() {
+  usePageMeta('privacy')
   const updated = 'March 30, 2026'
 
   return (
-    <div className="min-h-screen">
-      <section className="bg-gradient-to-br from-primary-700 to-primary-800 text-white py-14 md:py-20">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 mb-6">
-            <Shield className="h-8 w-8 text-white" aria-hidden />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">Privacy policy</h1>
-          <p className="text-primary-100 text-sm md:text-base">
-            Last updated: {updated}
-          </p>
-        </div>
-      </section>
+    <div>
+      <PageHero eyebrow="Legal" title="Privacy policy" lead={`Last updated: ${updated}`} />
 
       <section className="py-12 md:py-16 bg-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 prose prose-slate prose-headings:text-slate-800">
           <p className="text-slate-600 leading-relaxed text-[15px] md:text-base">
-            Denicksen Auto (“we”, “us”, “our”) operates the Mechanic Platform website and related services. This
+            {site.company} (“we”, “us”, “our”) operates {site.name}, including this website and our mobile apps. This
             policy explains how we collect, use, and protect your personal information when you use our platform as a
             vehicle owner or a mechanic.
           </p>
@@ -88,8 +82,11 @@ export default function PrivacyPolicy() {
 
           <h2 className="text-xl font-bold text-slate-800 mt-10 mb-3">8. Contact</h2>
           <p className="text-slate-600 leading-relaxed text-[15px] md:text-base">
-            For privacy-related questions, please contact us through the support options available in the app or on our
-            website.
+            For privacy-related questions or requests, email{' '}
+            <a href={`mailto:${site.email}`} className="font-semibold text-primary-700 underline underline-offset-4">
+              {site.email}
+            </a>
+            .
           </p>
         </div>
       </section>

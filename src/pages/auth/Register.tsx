@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -31,7 +31,8 @@ type UserRegisterFormData = z.infer<typeof userRegisterSchema>
 type MechanicRegisterFormData = z.infer<typeof mechanicRegisterSchema>
 
 export default function Register() {
-  const [role, setRole] = useState<'USER' | 'MECHANIC'>('USER')
+  const [searchParams] = useSearchParams()
+  const [role, setRole] = useState<'USER' | 'MECHANIC'>(searchParams.get('role') === 'mechanic' ? 'MECHANIC' : 'USER')
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)

@@ -1,7 +1,11 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Home, ArrowLeft } from 'lucide-react'
 
 export default function NotFound() {
+  useEffect(() => {
+    document.title = 'Page not found | Denicksen Auto'
+  }, [])
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-16 text-center">
       <p className="text-7xl sm:text-8xl font-extrabold text-slate-200 select-none" aria-hidden>
